@@ -58,5 +58,7 @@ games = json.loads((SRC / "games.json").read_text("utf-8"))
 if problems := check(games):
     sys.exit("Not published:\n" + "\n".join(problems))
 (OUT / "index.html").write_text(public_page((SRC / "index.html").read_text("utf-8"), len(games)), "utf-8")
-(OUT / "games.json").write_text((SRC / "games.json").read_text("utf-8"), "utf-8")
+# One game per line keeps the public change history readable.
+lines = ",\n".join(json.dumps(g, ensure_ascii=False) for g in games)
+(OUT / "games.json").write_text(f"[\n{lines}\n]\n", "utf-8")
 print(f"{len(games)} games ready in {OUT}")

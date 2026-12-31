@@ -244,7 +244,7 @@ function openPanel(rank){
  const g=G.find(x=>x.rank===rank);if(!g)return;const pk=peaks(g);
  panel.innerHTML=`<div class="ph"><h2 id="pt">${esc(g.name)}</h2><button type="button" class="btn" id="px">Close</button></div><div class="pb">
 <div class="big"><div class="sc"><b>${g.overall}</b><small>/10</small></div><div><b>${SCALE[g.overall]}</b><p class="mut">Crunch comes from ${source(g,pk)}</p></div></div>
-<p>${esc(g.character)}</p>${g.edition?`<p class="mut" style="margin-top:10px"><b>Edition scored:</b> ${esc(g.edition)}</p>`:''}${g.draft?'<p class="note">The explanations for this game are drafts and have not been reviewed yet. The scores are from the index.</p>':''}
+<p>${esc(g.character)}</p>${g.edition?`<p class="mut" style="margin-top:10px"><b>Edition scored:</b> ${esc(g.edition)}</p>`:''}${g.draft?'<p class="note">Some or all of the explanations for this game are drafts and have not been reviewed yet.</p>':''}
 <h3>Where the crunch comes from</h3>${DIM.map(d=>`<div class="dim"><div class="mr${pk.includes(d)?' hi':''}"><b style="text-align:left">${d[1]}</b>${meter(g.scores[d[0]])}<b>${g.scores[d[0]]}</b></div><p class="mut">${d[2]}</p><p>${esc(g.why[d[0]])}</p></div>`).join('')}
 <h3>At a glance</h3><dl class="facts"><dt>Popularity</dt><dd>${g.ranked===false?'Not ranked':'Number '+g.rank}</dd><dt>Core roll</dt><dd>${esc(g.roll)}</dd><dt>Family</dt><dd>${esc(g.family.join(', '))}</dd><dt>Genre</dt><dd>${esc(g.genre.join(', '))}</dd>${EXTRA.map(x=>`<dt>${x[1]}</dt><dd>${g[x[0]]} of 5${g.est?' (estimated)':''}<p class="mut">${x[2]}</p></dd>`).join('')}<dt>Confidence</dt><dd>${g.confidence}<p class="mut">${CONF[g.confidence]}</p></dd></dl></div>`;
  clearTimeout(closing);if(!panel.open){
