@@ -39,6 +39,7 @@ def public_page(html, count):
     about = (f"Compare {count} tabletop RPGs by mechanical crunch. Each game is scored 1 to 10 "
              "across character building, resolution, tactics, tracking, subsystems and reference.")
     head = f"""<meta name="description" content="{about}">
+<link rel="canonical" href="https://wilderself.github.io/crunch-index/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Crunch Index: how crunchy is each RPG?">
 <meta property="og:description" content="{about}">
@@ -49,7 +50,11 @@ def public_page(html, count):
     dispute = ('<h3>Disagree with a score?</h3><p><a href="https://github.com/WilderSelf/crunch-index/issues/new">'
                'Open an issue on GitHub</a> naming the game, the area and the rule that changes your mind.</p>')
     html, f = re.subn(r"</div>\n</div></footer>", lambda _: dispute + "</div>\n</div></footer>", html)
-    if (n, m, t, f) != (1, 1, 1, 1):
+    # Visit counter, added here so that the private preview is never counted.
+    counter = ('<script data-goatcounter="https://wilderself.goatcounter.com/count" '
+               'async src="//gc.zgo.at/count.js"></script>\n')
+    html, c = re.subn(r"(?=</body>)", lambda _: counter, html)
+    if (n, m, t, f, c) != (1, 1, 1, 1, 1):
         sys.exit("index.html changed shape: update public_page() to match")
     return html
 
