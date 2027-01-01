@@ -166,7 +166,7 @@ footer h3{font-size:18px;margin:14px 0 6px}footer dl{display:grid;grid-template-
  <h3>The six meters</h3><dl id="ddims"></dl></div>
  <div><h3>The 1 to 10 scale</h3><dl id="dscale"></dl></div>
  <div><h3>Outside the crunch score</h3><dl id="dextra"></dl><p class="mut" style="margin-top:10px">For games after the first 100, these two numbers are estimated from the crunch scores, following the pattern of the first 100.</p><h3>Confidence</h3><dl id="dconf"></dl>
- <p class="mut" style="margin-top:14px">The list and its popularity order come from the <a href="https://rpgindex.sorakalden.com/">Sora Kalden RPG Index</a>, which ranks the first 127 games and lists the other 157 without a rank. The crunch scores are a separate assessment.</p><h3>Disagree with a score?</h3><p><a href="https://github.com/WilderSelf/crunch-index/issues/new">Open an issue on GitHub</a> naming the game, the area and the rule that changes your mind.</p></div>
+ <p class="mut" style="margin-top:14px">The list and its default order come from the <a href="https://rpgindex.sorakalden.com/">Sora Kalden RPG Index</a>, which ranks 127 games mainly by how favorably r/rpg comments judge them and lists the other 157 without a rank. The crunch scores are a separate assessment.</p><h3>Disagree with a score?</h3><p><a href="https://github.com/WilderSelf/crunch-index/issues/new">Open an issue on GitHub</a> naming the game, the area and the rule that changes your mind.</p></div>
 </div></footer>
 </div>
 <div id="pop" popover role="dialog" aria-label="Score explanation"></div>
@@ -212,7 +212,7 @@ resolution:[
 const under=(k,t)=>t[0]==='*'?TREE[k].find(x=>x[0]===t.slice(1))?.[1]||[]:[t];
 const tagName=key=>key.split('|')[1].replace(/^\*/,'');
 const RANGES=[['overall','Overall',10],...DIM.map(d=>[d[0],d[1],10]),['learning','Learning',5],['friction','Table friction',5]];
-const SORTS=[['rank','Popularity (top 127 ranked)'],['high','Most crunch'],['low','Least crunch'],['name','Name'],...DIM.map(d=>[d[0],d[1]+', high first'])];
+const SORTS=[['rank','r/rpg favorites (127 ranked)'],['high','Most crunch'],['low','Least crunch'],['name','Name'],...DIM.map(d=>[d[0],d[1]+', high first'])];
 
 let G=[];
 // tags: {"family|OSR": 1 (only) or -1 (hide)}; ranges: {tactics:[4,10]}
@@ -395,7 +395,7 @@ function openPanel(rank){
   return `<section class="bn ${b}b${ds.length?'':' none'}" data-n="${ds.length}" style="--r:${Math.ceil(ds.length/2)}"><h3>${n}<small>${r}</small></h3><div>${ds.map(d=>`<div class="rw"><h4>${d[1]} <b>${sc(d)}</b></h4><p>${esc(g.why[d[0]])}</p></div>`).join('')||'<p class="no">None</p>'}</div></section>`;
  }).join('');
  panel.innerHTML=`<div class="ph"><div class="sc"><b>${g.overall}</b><small>/10</small></div><h2 id="pt">${esc(g.name)}</h2><button type="button" class="btn" id="pc">Compare</button><button type="button" class="btn main" id="px">Close</button></div>
-<div class="bd">${bands}<dl class="fx">${fact('Learning',g.learning+' of 5'+est)+fact('Table friction',g.friction+' of 5'+est)+fact('Core roll',g.roll)+fact('Family',g.family.join(', '))+fact('Genre',g.genre.join(', '))+fact('Popularity',g.ranked===false?'Not ranked':'Number '+g.rank)+fact('Confidence',g.confidence)+fact('Edition',g.edition)}</dl>${g.draft?'<p class="mut dr">Draft explanations, not yet reviewed.</p>':''}</div>`;
+<div class="bd">${bands}<dl class="fx">${fact('Learning',g.learning+' of 5'+est)+fact('Table friction',g.friction+' of 5'+est)+fact('Core roll',g.roll)+fact('Family',g.family.join(', '))+fact('Genre',g.genre.join(', '))+fact('r/rpg favorites rank',g.ranked===false?'Not ranked':'Number '+g.rank)+fact('Confidence',g.confidence)+fact('Edition',g.edition)}</dl>${g.draft?'<p class="mut dr">Draft explanations, not yet reviewed.</p>':''}</div>`;
  slideIn(panel,$('px'));fit();setHash('#'+slug(g.name));
 }
 // Areas stack in one column. If that overflows the window, the fullest band moves to two columns, then the next.
