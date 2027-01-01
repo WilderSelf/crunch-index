@@ -382,6 +382,22 @@ function closed(e){
  e.target.classList.remove('in');document.documentElement.classList.remove('lock');document.body.style.paddingRight='';
  if(/^#(game-|compare)/.test(location.hash))setHash('');
 }
+// Report an opened game or comparison to the visit counter as an event, separate from page visits.
+// The private preview has no counter, so this does nothing there. The counter can load after the page, hence the retries.
+function tell(path,title,tries=20){
+ const gc=window.goatcounter;
+ if(gc?.count)gc.count({path,title,event:true});
+ else if(tries&&document.querySelector('[data-goatcounter]'))setTimeout(tell,500,path,title,tries-1);
+}
+// A comparison counts once it has stayed on screen for two seconds, in the same order however it was picked.
+let telling=0;
+function tellCompare(){
+ clearTimeout(telling);
+ telling=setTimeout(()=>{
+  const gs=picked().sort((a,b)=>a.rank-b.rank);
+  if(cmp.open&&gs.length>1)tell('compare/'+gs.map(g=>slug(g.name).slice(5)).join('/'),'Compare: '+gs.map(g=>g.name).join(', '));
+ },2000);
+}
 // A dialog's contents fill it, so a click whose point is outside its box is a click on the page behind.
 const offside=(d,e)=>e.target===d&&e.clientX<d.getBoundingClientRect().left;
 let shown=0;
@@ -397,7 +413,7 @@ function openPanel(rank){
  }).join('');
  panel.innerHTML=`<div class="ph"><div class="sc"><b>${g.overall}</b><small>/10</small></div><h2 id="pt">${esc(g.name)}</h2><button type="button" class="btn" id="pc">Compare</button><button type="button" class="btn main" id="px">Close</button></div>
 <div class="bd">${bands}<dl class="fx">${fact('Learning',g.learning+' of 5'+est)+fact('Table friction',g.friction+' of 5'+est)+fact('Core roll',g.roll)+fact('Family',g.family.join(', '))+fact('Genre',g.genre.join(', '))+fact('r/rpg favorites rank',g.ranked===false?'Not ranked':'Number '+g.rank)+fact('Confidence',g.confidence)+fact('Edition',g.edition)}</dl>${g.draft?'<p class="mut dr">Draft explanations, not yet reviewed.</p>':''}</div>`;
- slideIn(panel,$('px'));fit();setHash('#'+slug(g.name));
+ slideIn(panel,$('px'));fit();setHash('#'+slug(g.name));tell('game/'+slug(g.name).slice(5),'Game: '+g.name);
 }
 // Areas stack in one column. If that overflows the window, the fullest band moves to two columns, then the next.
 // Whatever height is left over goes into spacing. Smaller text is the last resort.
@@ -462,6 +478,7 @@ const names=a=>`<span class="cn">${esc(a.name)}</span>`;
 const row=(cls,label,gs,cell)=>`<section class="cg ${cls}"><div class="cl">${label}</div>${gs.map(g=>`<div class="cc">${names(g)}${cell(g)}</div>`).join('')}</section>`;
 const why=`<button type="button" class="lk" data-why aria-expanded="false">Why</button>`;
 function renderCompare(){
+ tellCompare();
  const gs=picked(),n=gs.length,body=$('cbody');
  $('find').hidden=n>=MAX;$('clink').hidden=n<2;
  $('sum').textContent=n>1?finding(gs):n?`Add one to three more games to set beside ${gs[0].name}.`:'Pick two to four games by name here, or with the Compare button on their cards.';
